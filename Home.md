@@ -1,9 +1,6 @@
 # Welcome to the OpenFlowColorado wiki!
 
 ## Pages
-- [Home](#)
-  - The starting point of our wiki with an overview of all resources.
-
 - [ML iOS Deployments](/ML-iOS-Deployments)
   - Documentation on deploying Machine Learning models to iOS applications.
 
