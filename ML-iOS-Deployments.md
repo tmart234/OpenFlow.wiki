@@ -1,7 +1,20 @@
-Pretext: Ideally we have a single ML model that can forecast all USGS stations. We don't want to pay for fancy training and hosting 3rd party services
+## ML iOS Deployments
 
-Steps
-1. GitHub Artifact produces a Onnx model
-2. Github actions bumps the version based on latest release version
-3. Github actions creates new release with bumped version
-4. iOS app finds new latest release 
+**Pretext**: 
+Aiming for a single ML model to forecast across all USGS stations to avoid the costs associated with training and hosting through third-party services.
+
+**Deployment Steps**:
+1. **Model Training**:
+    - Train a single Keras model capable of forecasting for all USGS stations.
+    - The training pipeline outputs a `.h5` Keras model file.
+
+2. **Model Conversion and Versioning**:
+    - Use GitHub Actions to automatically convert the `.h5` Keras model to CoreML format.
+    - Increment the app's version number based on the latest release.
+
+3. **Release Packaging**:
+    - GitHub Actions packages the CoreML model and creates a new GitHub release with an incremented version number.
+
+4. **Release Distribution**:
+    - The iOS app checks for the "latest" release on GitHub.
+    - Once found, it automatically fetches and integrates the new CoreML model.
