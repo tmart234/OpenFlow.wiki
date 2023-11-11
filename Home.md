@@ -1,5 +1,5 @@
 # Welcome to the OpenFlowColorado wiki!
-Contact tmart234@gmail.com for anything
+Contact tmart234@gmail.com for contributing to this project
 
 ## Pages
 - [ML iOS Deployments](ML-iOS-Deployments)
