@@ -7,7 +7,7 @@
 - Useful for real-time monitoring and flood forecasting.
 
 ### [Daily Values (DV) Dataset](https://waterdata.usgs.gov/nwis/dv)
-- Do not use this for getting min and max flow. Only has mean flow
+- Do not use this for getting historical min and max flow! This only has mean flow
 - Offers daily summaries of water data.
 - Aggregates information on streamflow, water quality, etc., on a daily basis.
 - Essential for understanding daily water condition fluctuations and trends.
