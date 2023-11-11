@@ -11,4 +11,7 @@ Contact tmart234@gmail.com for contributing to this project
 - [USGS Datasets](USGS-Datasets)
   - Details and usage instructions for the United States Geological Survey datasets.
 
+- [APIs and OSS](APIs-and-OSS)
+  - Contains a list of API endpoints and open source software for inspiration 
+
 ---
