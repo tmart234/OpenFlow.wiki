@@ -1,5 +1,74 @@
 ### NOAA Datasets
 
+#### Colorado River Basin Forecast Center (CBRFC)
+
+The Colorado River Basin Forecast Center (CBRFC) is a dataset provided by the National Oceanic and Atmospheric Administration (NOAA). It contains valuable information and forecasts related to the Colorado River Basin, which is a significant water resource in the southwestern United States.
+
+The CBRFC dataset includes the following information:
+- Streamflow forecasts
+- Precipitation data
+- Snow water equivalent data
+- Reservoir levels and inflows
+- Evapotranspiration estimates
+- Soil moisture conditions
+
+The data is collected from various sources, including weather stations, stream gauges, and satellite imagery. It is used to support water management decisions, flood forecasting, and drought monitoring in the Colorado River Basin.
+
+## API Endpoints
+
+The CBRFC dataset can be accessed through the following API endpoints:
+
+### Streamflow Forecasts
+
+```
+GET https://www.cbrfc.noaa.gov/ws/forecast/streamflow
+```
+
+- Description: Provides streamflow forecasts for various locations in the Colorado River Basin.
+- Parameters:
+  - `location`: The identifier of the location for which the forecast is requested.
+  - `startDate`: The start date of the forecast period (YYYY-MM-DD).
+  - `endDate`: The end date of the forecast period (YYYY-MM-DD).
+
+### Precipitation Data
+
+```
+GET https://www.cbrfc.noaa.gov/ws/data/precipitation
+```
+
+- Description: Provides historical and real-time precipitation data for the Colorado River Basin.
+- Parameters:
+  - `location`: The identifier of the location for which the precipitation data is requested.
+  - `startDate`: The start date of the data period (YYYY-MM-DD).
+  - `endDate`: The end date of the data period (YYYY-MM-DD).
+
+### Snow Water Equivalent Data
+
+```
+GET https://www.cbrfc.noaa.gov/ws/data/swe
+```
+
+- Description: Provides snow water equivalent data for various locations in the Colorado River Basin.
+- Parameters:
+  - `location`: The identifier of the location for which the snow water equivalent data is requested.
+  - `date`: The date for which the data is requested (YYYY-MM-DD).
+
+### Reservoir Levels and Inflows
+
+```
+GET https://www.cbrfc.noaa.gov/ws/data/reservoir
+```
+
+- Description: Provides reservoir level and inflow data for major reservoirs in the Colorado River Basin.
+- Parameters:
+  - `reservoir`: The identifier of the reservoir for which the data is requested.
+  - `startDate`: The start date of the data period (YYYY-MM-DD).
+  - `endDate`: The end date of the data period (YYYY-MM-DD).
+
+## Additional Resources
+- [Colorado Basin River Forecast Center](https://www.cbrfc.noaa.gov/)
+- [NOAA National Weather Service - Colorado Basin River Forecast Center](https://www.weather.gov/cbrfc/)
+
 #### GHCND (Global Historical Climatology Network - Daily):
 - **Description**: A comprehensive dataset with daily weather observations from global land-based stations.
 - **Variables**: Precipitation, snowfall, snow depth, and extreme temperatures.
