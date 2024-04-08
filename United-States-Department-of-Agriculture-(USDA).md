@@ -10,6 +10,8 @@ The WCC website provides access to various water and climate-related data and pr
 - Climate forecasts and outlooks
 - Drought monitoring and early warning
 
+[Colorado SWE percentage MAP](https://www.wcc.nrcs.usda.gov/ftpref/support/states/CO/products/#state=co&element=wteq)
+
 Be warned:
 - Potentially no API
 - This website is only available during USA working hours!
