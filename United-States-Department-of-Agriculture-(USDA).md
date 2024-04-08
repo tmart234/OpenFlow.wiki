@@ -13,6 +13,9 @@ The WCC website provides access to various water and climate-related data and pr
 [Colorado SWE percentage MAP](https://www.wcc.nrcs.usda.gov/ftpref/support/states/CO/products/#state=co&element=wteq)
 [REST API](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui.html)
 
+URL:
+https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customMultipleStationReport/daily/start_of_period/345:CO:SNTL%7C913:CO:SNTL%7C408:CO:SNTL%7C607:CO:SNTL%7C673:WY:SNTL%7C1015:WY:SNTL%7Cnetwork=%22SNTL%22%20AND%20element=%22WTEQ%22%20AND%20huc=%2214050001*%22,%2214050002*%22,%2214050003*%22,%2214050004*%22,%2214050005*%22%20AND%20outServiceDate=%222100-01-01%22%7Cname/0,0/stationId,state.code,network.code,name,elevation,latitude,longitude,county.name,huc12.huc,huc12.hucName,inServiceDate,outServiceDate,WTEQ::pctOfMedian_1991?fitToScreen=false
+
 Be warned:
 - Potentially no API
 - This website is only available during USA working hours!
