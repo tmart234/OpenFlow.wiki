@@ -4,11 +4,12 @@ Agency Structure
 The NRCS is a subsidiary agency under the USDA. The WCC is a division within the NRCS that focuses on providing water and climate-related data, products, and services to support conservation planning and natural resource management.
 Data and Products
 The WCC website provides access to various water and climate-related data and products, including:
-- Snow survey data
+- Snow survey data (% SWE in region)
 - Soil moisture data
 - Reservoir and water supply information
 - Climate forecasts and outlooks
 - Drought monitoring and early warning
 
-Potentially no API
-This website is only available during USA working hours!
+Be warned:
+- Potentially no API
+- This website is only available during USA working hours!
