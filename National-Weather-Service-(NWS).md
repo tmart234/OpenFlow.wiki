@@ -1,3 +1,5 @@
+NWS is an agency within NOAA
+
 # Forecasted Weather Data
 [forecast.weather.gov](https://forecast.weather.gov/) is a website provided by the National Weather Service that offers forecasted weather data for locations across the United States. To retrieve weather data for a specific location, you can use the site's URL structure, which accepts latitude and longitude coordinates.
 For example, to get the forecast for a location with latitude 37.7749 and longitude -122.4194, you can use the following URL:
