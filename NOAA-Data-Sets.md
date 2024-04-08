@@ -77,10 +77,10 @@ The National Weather Service (NWS) and the Colorado Basin River Forecast Center 
 - Groundwater data
 - Precipitation and climate data
 - Flood and drought information
-### APIs and Data Access
+### [APIs and Data Access](https://api.water.noaa.gov/nwps/v1/docs/)
 water.noaa.gov provides several APIs and web services that allow developers and researchers to access water data programmatically. Some of the key APIs include:
 USGS Water Services: The U.S. Geological Survey (USGS) provides web services for accessing real-time and historical streamflow data, water quality data, and groundwater data. These services can be accessed through the water.noaa.gov website.
-National Water Model API: The National Water Model is a hydrologic model that simulates and forecasts water flow in rivers and streams across the continental United States. The model's data is available through an API, which can be accessed via water.noaa.gov.
+National Water Model API: The National Water Model is a hydrologic model that simulates and forecasts water flow in rivers and streams across the continental United States.
 
 ## GHCND (Global Historical Climatology Network - Daily):
 - **Description**: A comprehensive dataset with daily weather observations from global land-based stations.
