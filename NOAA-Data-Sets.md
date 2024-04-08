@@ -69,6 +69,19 @@ GET https://www.cbrfc.noaa.gov/ws/data/reservoir
 - [Colorado Basin River Forecast Center](https://www.cbrfc.noaa.gov/)
 - [NOAA National Weather Service - Colorado Basin River Forecast Center](https://www.weather.gov/cbrfc/)
 
+## NOAA Water Information
+[water.noaa.gov](https://water.noaa.gov/) is a website maintained by the National Oceanic and Atmospheric Administration (NOAA) that serves as a central hub for water-related information, data, and resources. The site provides access to a wide range of water data, including real-time observations, forecasts, and historical records.
+Comparison with NWS and CRBFC
+The National Weather Service (NWS) and the Colorado Basin River Forecast Center (CBRFC) are both part of NOAA, and their data and services are integrated into the water.noaa.gov website. NWS Is a department within NOAA so this is granddaddy of water data
+- Water quality data
+- Groundwater data
+- Precipitation and climate data
+- Flood and drought information
+### APIs and Data Access
+water.noaa.gov provides several APIs and web services that allow developers and researchers to access water data programmatically. Some of the key APIs include:
+USGS Water Services: The U.S. Geological Survey (USGS) provides web services for accessing real-time and historical streamflow data, water quality data, and groundwater data. These services can be accessed through the water.noaa.gov website.
+National Water Model API: The National Water Model is a hydrologic model that simulates and forecasts water flow in rivers and streams across the continental United States. The model's data is available through an API, which can be accessed via water.noaa.gov.
+
 ## GHCND (Global Historical Climatology Network - Daily):
 - **Description**: A comprehensive dataset with daily weather observations from global land-based stations.
 - **Variables**: Precipitation, snowfall, snow depth, and extreme temperatures.
