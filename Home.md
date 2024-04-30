@@ -20,4 +20,7 @@ Contact tmart234@gmail.com for contributing to this project
 - [USDA](United-States-Department-of-Agriculture-(USDA))
   - Contains SWE per basin and basin boundaries
 
+- [USBR](USBR)
+  - Contains Snow to flow (STF) and reservoir datasets
+
 ---
