@@ -22,7 +22,7 @@ Be warned:
 
 ### [Watershed Boundary Dataset](https://datagateway.nrcs.usda.gov/Catalog/ProductDescription/WBD.html)
 - Use this to determine watershed boundaries in which to overlay % data
-Regions
+
 - HU2 = Region
 - HU4 = Subregion
 - HU6 = Basin
