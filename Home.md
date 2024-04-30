@@ -17,7 +17,7 @@ Contact tmart234@gmail.com for contributing to this project
 - [Colorado DWR](Colorado-Division-of-Water-Resources-(DWR))
   - Contains info on CO's DWR dataset and API
 
-- [USDA](United States Department of Agriculture (USDA))
+- [United States Department of Agriculture (USDA)](United States Department of Agriculture (USDA))
   - Contains SWE per basin and basin boundaries
 
 ---
