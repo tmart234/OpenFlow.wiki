@@ -21,37 +21,6 @@ https://www.ncei.noaa.gov/support/access-order-service
 NCEI GitHub: 
 https://github.com/NCEI-NOAAGov
 
-# USGS
-The United States Geological Survey (USGS) provides a wide range of water data, including flows, reservoirs, lakes, and groundwater data. The USGS water data is accessible through various services, such as Instant Value Service, Daily Value Service, and Site Service. These services allow users to retrieve recent and historical values for streamflow and other time-series parameters, daily statistical data, and information about hydrologic sites.
-Flows (Historical and Current)
-
-Flow: https://waterdata.usgs.gov/co/nwis/current/?type=flow&group_key=huc_cd
-
-Reservoirs & Lakes: https://waterdata.usgs.gov/co/nwis/current/?type=res&group_key=huc_cd
-
-Groundwater Current: https://waterdata.usgs.gov/co/nwis/current/?type=gw
-
-Groundwater Historical: https://waterdata.usgs.gov/co/nwis/uv/?referred_module=gw
-
-## USGS API services
-
-Instant Value Service Documentation:
-https://waterservices.usgs.gov/rest/IV-Service.html
-- use this service to retrieve recent and historical values for streamflow as well as data for other regular time-series parameters served by the USGS
-
-Daily Value Service Documentation:
-https://waterservices.usgs.gov/rest/DV-Service.html
-- use this service to retrieve daily statistical data
-
-Site Service Documentation:
-https://waterservices.usgs.gov/rest/Site-Service.html
-- use this service to retrieve information about the millions of hydrologic sites
-
-## USGS GitHUB
-
-River DL
-https://github.com/USGS-R/river-dl
-- intent of this repository was to predict stream temperature and streamflow
 
 FCPG Tools:
 https://fcpgtools.readthedocs.io/en/latest/cookbook.html
