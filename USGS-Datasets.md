@@ -1,4 +1,21 @@
+The United States Geological Survey (USGS) provides a wide range of water data, including flows, reservoirs, lakes, and groundwater data. The USGS water data is accessible through various services, such as Instant Value Service, Daily Value Service, and Site Service. These services allow users to retrieve recent and historical values for streamflow and other time-series parameters, daily statistical data, and information about hydrologic sites.
+
+
 ## USGS Water Data Sets
+
+Flow: https://waterdata.usgs.gov/co/nwis/current/?type=flow&group_key=huc_cd
+
+Reservoirs & Lakes: https://waterdata.usgs.gov/co/nwis/current/?type=res&group_key=huc_cd
+
+Groundwater Current: https://waterdata.usgs.gov/co/nwis/current/?type=gw
+
+Groundwater Historical: https://waterdata.usgs.gov/co/nwis/uv/?referred_module=gw
+
+## USGS API services
+
+### [Site Service Documentation:](https://waterservices.usgs.gov/rest/Site-Service.html)
+- use this service to retrieve information about the millions of hydrologic sites
+
 
 ### [Instantaneous Values (IV) Dataset](https://waterdata.usgs.gov/nwis/iv)
 - Provides real-time water data.
@@ -17,3 +34,8 @@
 - Provides statistics such as mean, median, max, and min daily values.
 - Includes percentile flows for each day.
 - Valuable for hydrological analysis, resource management, and historical condition assessment.
+
+## USGS GitHUB
+
+[River DL](https://github.com/USGS-R/river-dl)
+- intent of this repository was to predict stream temperature and streamflow
