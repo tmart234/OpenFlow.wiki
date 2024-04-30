@@ -29,4 +29,5 @@ Be warned:
 - HU8 = Sub-Basin
 
 ### [Snow to Flow](https://labs.waterdata.usgs.gov/visualizations/snow-to-flow/index.html#/)
-- [STF Site Map](https://www.usbr.gov/uc/water/hydrodata/stf/site_map.html?fbclid=IwZXh0bgNhZW0CMTEAAR20WB_ygcPmG4mC8cKTndSJVo5BkGmyvxEmsHFHTGwWF017PRpkiA4F-4U_aem_Ab0QSnU2yidl3nVjsK1FGNgD2HUrlw9oS5VsjhiaXx8fmGNNFEqL0H6CvIInf8wziG76Az8RETb88ePiz_uWLW3s)
+- [STF Site Map](https://www.usbr.gov/uc/water/hydrodata/stf/site_map.html)
+- [STF Navigator](https://www.usbr.gov/uc/water/hydrodata/stf/)
