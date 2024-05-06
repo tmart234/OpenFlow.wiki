@@ -20,7 +20,7 @@
 | ST003      | B2       | 2020 | 0.789                | 55%           | 90%            | 160 cfs          | 180 cfs          | 23°C             | 24°C             |
 
 ### Dynamic Dataset Features
-
+* Flow Lags and future temperature windows
 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
 |-----------------|-----------------|-----------------|-------------------|-------------------|-----|--------------------|--------------------|
 | 140 cfs         | 130 cfs         | 120 cfs         | 19°C              | 21°C              | ... | 21°C               | 23°C               |
