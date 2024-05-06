@@ -59,3 +59,4 @@
 ## Future Features to be considered
 * Groundwater and/or soil moisture measurement data (predominate for Winter flow forecasting)
 * Precipitation data (historical + forecasted; more predominate in North West and East Coast regions, not Colorado)
+* Dam release data (numeric outflow or a binary value; requires dissecting upstream dams from a Station then a look up)
