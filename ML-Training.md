@@ -1,8 +1,11 @@
 ![](https://raw.githubusercontent.com/tmart234/OpenFlowColorado/main/assets/OpenFlowML_diagram.svg)
 * We train in github actions
 * We have a somewhat small dataset so we do not use CUDA + cuDNN (train on the CPU)
+* we train an LSTM 
+* model uses multi-step (multiple time steps ahead) and multivariate (multiple features) time series forecasting
 
-## Dataset Inputs (7 years of data)
+
+## Dataset Input Features (7 years of data)
 * Historical Daily Flow data (Min + Max in CFS)
 * day of year
 * Site Monitoring ID
