@@ -13,22 +13,26 @@
 * temperature data (min + max)
 
 ### Dataset Format
-| Station ID | Basin ID | Day of Year (Sin) | Day of Year (Cos) | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
-|------------|----------|--------------------|--------------------|----------------|----------------|------------------|------------------|------------------|------------------|
-| ST001      | B1       | 0.6982            | 0.7159            | 45%            | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
-| ST002      | B1       | 0.2730            | -0.9620           | 50%            | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
-| ST003      | B2       | -0.9701           | 0.2426            | 55%            | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
+| Station ID | Basin ID | Year (Static) | Day of Year (Static) | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
+|------------|----------|------|----------------------|----------------|----------------|------------------|------------------|------------------|------------------|
+| ST001      | B1       | 2023 | 45                   | 45%            | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
+| ST002      | B1       | 2020 | 120                  | 50%            | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
+| ST003      | B2       | 2024 | 300                  | 55%            | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
 
 
 #### Dynamically Generated Features
 * Flow Lags
 * Future temperature windows
+* Sin/Cos Day of the Year
+  * Handle leap years
+* Drop Columns: Static data (year, day of year)
 
-| Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
-|-----------------|-----------------|-----------------|-------------------|-------------------|-----|--------------------|--------------------|
-| +140 cfs        | -130 cfs        | +120 cfs        | 66.2°F            | 69.8°F            | ... | 69.8°F             | 73.4°F             |
-| +150 cfs        | +140 cfs        | +130 cfs        | 68.0°F            | 71.6°F            | ... | 71.6°F             | 75.2°F             |
-| -160 cfs        | -150 cfs        | -140 cfs        | 71.6°F            | 75.2°F            | ... | 75.2°F             | 78.8°F             |
+| Station ID | Basin ID | Year | Day of Year (Static) | Day of Year (Sin) | Day of Year (Cos) | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
+|------------|----------|------|----------------------|--------------------|--------------------|----------------|----------------|------------------|------------------|------------------|------------------|
+| ST001      | B1       | 2023 | 45                   | 0.6995            | 0.7147            | 45%            | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
+| ST002      | B1       | 2020 | 120                  | 0.8827            | -0.4700           | 50%            | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
+| ST003      | B2       | 2024 | 300                  | -0.9057           | 0.4239            | 55%            | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
+
 
 ## Model Input Features
 * Historical Flows trend (3 and 7 day)
