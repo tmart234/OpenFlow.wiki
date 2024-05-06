@@ -7,7 +7,7 @@
 
 ## Dataset Input Features (7 years of data)
 * Historical Daily Flow data (Min + Max in CFS)
-* day of year (sin/cos for seasonal patterns)
+* day of year + year
 * Site Monitoring ID
 * Snow Water Equivalent (SWE) data
 * temperature data (min + max)
@@ -23,8 +23,8 @@
 #### Dynamically Generated Features
 * Flow Lags
 * Future temperature windows
-* Sin/Cos Day of the Year
-  * Handle leap years
+* Sin/Cos Day of the Year (for seasonal patterns)
+  * Calc handles leap years
 * Drop Columns: Static data (year, day of year)
 
 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Day of Year (Sin) | Day of Year (Cos) | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
