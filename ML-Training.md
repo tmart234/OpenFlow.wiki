@@ -27,11 +27,12 @@
   * Handle leap years
 * Drop Columns: Static data (year, day of year)
 
-| Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
-|-----------------|-----------------|-----------------|-------------------|-------------------|-----|--------------------|--------------------|
-| +140 cfs        | -130 cfs        | +120 cfs        | 66.2°F            | 69.8°F            | ... | 69.8°F             | 73.4°F             |
-| +150 cfs        | +140 cfs        | +130 cfs        | 68.0°F            | 71.6°F            | ... | 71.6°F             | 75.2°F             |
-| -160 cfs        | -150 cfs        | -140 cfs        | 71.6°F            | 75.2°F            | ... | 75.2°F             | 78.8°F             |
+| Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Day of Year (Sin) | Day of Year (Cos) | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
+|-----------------|-----------------|-----------------|--------------------|--------------------|-------------------|-------------------|-----|--------------------|--------------------|
+| +140 cfs        | -130 cfs        | +120 cfs        | 0.6995            | 0.7147            | 66.2°F            | 69.8°F            | ... | 69.8°F             | 73.4°F             |
+| +150 cfs        | +140 cfs        | +130 cfs        | 0.8827            | -0.4700           | 68.0°F            | 71.6°F            | ... | 71.6°F             | 75.2°F             |
+| -160 cfs        | -150 cfs        | -140 cfs        | -0.9057           | 0.4239            | 71.6°F            | 75.2°F            | ... | 75.2°F             | 78.8°F             |
+
 
 ## Model Input Features
 * Historical Flows trend (3 and 7 day)
