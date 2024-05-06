@@ -1,7 +1,7 @@
 ![](https://raw.githubusercontent.com/tmart234/OpenFlowColorado/main/assets/OpenFlowML_diagram.svg)
 * We train in github actions
 * We have a somewhat small dataset so we do not use CUDA + cuDNN (train on the CPU)
-* we train an LSTM 
+* we train a single LSTM 
 * model uses multi-step (multiple time steps ahead) and multivariate (multiple features) time series forecasting
 
 
