@@ -42,8 +42,8 @@
 * 14+ days of Flow predictions (min + max values)
 
 ## Hierarchical Embeddings
-* Using a hierarchical structure we embedding broader watershed first, then specialize with individual basins embedding.
-  * Basin Fallback Mechanism: Simulate unseen Station IDs by holding out some stations from training batches. This forces model to rely on Watershed/Basin input only. Record Stations trained on (stations.txt). Then in inference, we implement fallback by attempting to look up station in stations.txt
+* Using a hierarchical structure we embed the broader watershed data first, then specialize with individual Station ID embedding.
+  * Basin Fallback Mechanism: In training, we simulate unseen Station IDs by holding out some stations from batches. This forces model to rely on Watershed/Basin input only. We record trained stations in stations.txt. Then in inference, we implement this fallback by attempting to look up a given station in stations.txt
 
 
 ## LSTM Refs
