@@ -5,8 +5,8 @@ Aiming for a single ML model to forecast across all USGS stations to avoid the c
 
 **Deployment Steps**:
 1. **Model Training**:
-    - Train a single Keras model capable of forecasting for all USGS stations.
-    - The training pipeline outputs a `.h5` Keras model file.
+    - Train a single model
+    - Our training CI pipeline outputs a `.h5` model file.
 
 2. **Model Conversion and Versioning**:
     - Use GitHub Actions to automatically convert the `.h5` Keras model to CoreML format.
