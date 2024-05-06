@@ -2,6 +2,9 @@
 Contact tmart234@gmail.com for contributing to this project
 
 ## Pages
+- [ML Dataset & Training](ML-Training)
+  - Information on this projects’ ML design
+
 - [ML iOS Deployments](ML-iOS-Deployments)
   - Documentation on deploying Machine Learning models to iOS applications.
 
