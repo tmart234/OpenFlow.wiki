@@ -13,7 +13,7 @@
 * temperature data (min + max)
 
 ### Dataset Format
-| Station ID | Basin | Year | Day of Year Fraction | Current SWE % | Year Max SWE % | Flow Day 0 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day 0 | Temp Day +1 | … | Temp Day +14 |
+| Station ID | Basin ID | Year | Day of Year Fraction | Current SWE % | Year Max SWE % | Flow Day 0 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day 0 | Temp Day +1 | … | Temp Day +14 |
 |------------|-------|------|----------------------|----------------|----------------|------------|----------------|----------------|----------------|------------|------------|----|--------------|
 | ST001      | B1    | 2020 | 0.123                | 45%           | 80%           | 150 cfs    | 140 cfs       | 130 cfs       | 120 cfs       | 20°C       | 21°C       | …  | 23°C        |
 | ST002      | B1    | 2020 | 0.456                | 50%           | 85%           | 160 cfs    | 150 cfs       | 140 cfs       | 130 cfs       | 22°C       | 23°C       | …  | 25°C        |
