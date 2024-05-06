@@ -9,7 +9,7 @@
 * Historical Daily Flow data (Min + Max in CFS)
 * day of year
 * Site Monitoring ID
-* SWE data
+* Snow Water Equivalent (SWE) data
 * temperature data (min + max)
 
 ## Model Input Features
