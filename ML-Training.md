@@ -36,7 +36,7 @@
 * current + seasonal maximum SWE for the sub-watershed (HUC8; geolocation/region characteristics)
 * Day of year (seasonal)
 * current daily temp (min/max)
-* FutureTemperature Forecast for 14+ days (min/max)
+* Future Temperature Forecast for 14+ days (min/max)
 
 ## Model Prediction
 * 14+ days of Flow predictions (min + max values)
@@ -46,3 +46,7 @@
 * RNNs that avoid the Long-term Dependency problem
 * "The long term dependency problem is that, when you have larger network through time, the gradient decays quickly during back propagation. So training a RNN having long unfolding in time becomes impossible. But LSTM avoids this decay of gradient problem by allowing you to make a super highway (cell states) through time, these highways allow the gradient to freely flow backward in time."
 * Good for time series forecasting problems
+
+## Future Features to be considered
+* Groundwater and/or soil moisture measurement data (predominate for Winter flow forecasting)
+* Precipitation data (historical + forecasted; more predominate in North West and East Coast regions, not Colorado)
