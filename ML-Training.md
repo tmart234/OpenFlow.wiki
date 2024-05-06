@@ -7,17 +7,17 @@
 
 ## Dataset Input Features (7 years of data)
 * Historical Daily Flow data (Min + Max in CFS)
-* day of year
+* day of year (sin/cos for seasonal patterns)
 * Site Monitoring ID
 * Snow Water Equivalent (SWE) data
 * temperature data (min + max)
 
 ### Dataset Format
-| Station ID | Basin ID | Day of Year Fraction | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
-|------------|----------|----------------------|----------------|----------------|------------------|------------------|------------------|------------------|
-| ST001      | B1       | 0.123                | 45%           | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
-| ST002      | B1       | 0.456                | 50%           | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
-| ST003      | B2       | 0.789                | 55%           | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
+| Station ID | Basin ID | Day of Year Fraction | Day of Year (Sin) | Day of Year (Cos) | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
+|------------|----------|----------------------|--------------------|--------------------|----------------|----------------|------------------|------------------|------------------|------------------|
+| ST001      | B1       | 0.123                | 0.6982            | 0.7159            | 45%            | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
+| ST002      | B1       | 0.456                | 0.2730            | -0.9620           | 50%            | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
+| ST003      | B2       | 0.789                | -0.9701           | 0.2426            | 55%            | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
 
 
 #### Dynamically Generated Features
