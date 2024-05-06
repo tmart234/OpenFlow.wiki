@@ -44,7 +44,7 @@
 ## Hierarchical Embeddings
 * Using a hierarchical structure we embed the broader watershed data first, then specialize with individual Station ID embedding.
   * Basin Fallback Mechanism: In training, we simulate unseen Station IDs by holding out some stations from batches. This forces model to rely on Watershed/Basin input only. We record trained stations in stations.txt. Then in inference, we implement this fallback by attempting to look up a given station in stations.txt
-
+  * 'mask_zero=True' for the station_embedding layer, which helps omit the station embedding gracefully
 
 ## LSTM Refs
 * [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
