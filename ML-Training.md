@@ -18,7 +18,8 @@
 * Site ID (Site specific characteristics)
 * current + seasonal maximum SWE for the sub-watershed (HUC8; geolocation/region characteristics)
 * Day of year (seasonal)
-* Future min/max Temperature Forecast for 14+ days
+* current daily temp (min/max)
+* FutureTemperature Forecast for 14+ days (min/max)
 
 ## Model Prediction
 * 14+ days of Flow predictions (min + max values)
