@@ -26,9 +26,9 @@
 
 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
 |-----------------|-----------------|-----------------|-------------------|-------------------|-----|--------------------|--------------------|
-| 140 cfs         | 130 cfs         | 120 cfs         | 19°C              | 21°C              | ... | 21°C               | 23°C               |
-| 150 cfs         | 140 cfs         | 130 cfs         | 20°C              | 22°C              | ... | 22°C               | 24°C               |
-| 160 cfs         | 150 cfs         | 140 cfs         | 22°C              | 24°C              | ... | 24°C               | 26°C               |
+| +140 cfs        | -130 cfs        | +120 cfs        | 66.2°F            | 69.8°F            | ... | 69.8°F             | 73.4°F             |
+| +150 cfs        | +140 cfs        | +130 cfs        | 68.0°F            | 71.6°F            | ... | 71.6°F             | 75.2°F             |
+| -160 cfs        | -150 cfs        | -140 cfs        | 71.6°F            | 75.2°F            | ... | 75.2°F             | 78.8°F             |
 
 ## Model Input Features
 * Historical Flows trend (3 and 7 day)
