@@ -12,14 +12,20 @@
 * Snow Water Equivalent (SWE) data
 * temperature data (min + max)
 
-### Dataset Format
-| Station ID | Basin ID | Year | Day of Year Fraction | Current SWE % | Year Max SWE % | Flow Day 0 | Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day 0 | Temp Day +1 | … | Temp Day +14 |
-|------------|-------|------|----------------------|----------------|----------------|------------|----------------|----------------|----------------|------------|------------|----|--------------|
-| ST001      | B1    | 2020 | 0.123                | 45%           | 80%           | 150 cfs    | 140 cfs       | 130 cfs       | 120 cfs       | 20°C       | 21°C       | …  | 23°C        |
-| ST002      | B1    | 2020 | 0.456                | 50%           | 85%           | 160 cfs    | 150 cfs       | 140 cfs       | 130 cfs       | 22°C       | 23°C       | …  | 25°C        |
-| ST003      | B2    | 2020 | 0.789                | 55%           | 90%           | 170 cfs    | 160 cfs       | 150 cfs       | 140 cfs       | 24°C       | 25°C       | …  | 27°C        |
+### Static Dataset Format
+| Station ID | Basin ID | Year | Day of Year Fraction | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
+|------------|----------|------|----------------------|----------------|----------------|------------------|------------------|------------------|------------------|
+| ST001      | B1       | 2020 | 0.123                | 45%           | 80%            | 140 cfs          | 160 cfs          | 19°C             | 20°C             |
+| ST002      | B1       | 2020 | 0.456                | 50%           | 85%            | 150 cfs          | 170 cfs          | 21°C             | 22°C             |
+| ST003      | B2       | 2020 | 0.789                | 55%           | 90%            | 160 cfs          | 180 cfs          | 23°C             | 24°C             |
 
+### Dynamic Dataset Features
 
+| Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
+|-----------------|-----------------|-----------------|-------------------|-------------------|-----|--------------------|--------------------|
+| 140 cfs         | 130 cfs         | 120 cfs         | 19°C              | 21°C              | ... | 21°C               | 23°C               |
+| 150 cfs         | 140 cfs         | 130 cfs         | 20°C              | 22°C              | ... | 22°C               | 24°C               |
+| 160 cfs         | 150 cfs         | 140 cfs         | 22°C              | 24°C              | ... | 24°C               | 26°C               |
 
 ## Model Input Features
 * Historical Flows trend (3 and 7 day)
