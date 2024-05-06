@@ -35,7 +35,7 @@
 
 
 ## Model Input Features
-* Historical Flows trend (3 and 7 day)
+* Historical Flow lag trend (1, 3, and 7 day)
 * Current Flow
 * Site ID (Site specific characteristics)
 * current + seasonal maximum SWE for the sub-watershed (HUC8; geolocation/region characteristics)
