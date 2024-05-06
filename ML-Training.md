@@ -23,7 +23,7 @@
 ## Model Prediction
 * 14+ days of Flow predictions (min + max values)
 
-## LSTMs
+## LSTM Refs
 * [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
 * RNNs that avoid the Long-term Dependency problem
 * "The long term dependency problem is that, when you have larger network through time, the gradient decays quickly during back propagation. So training a RNN having long unfolding in time becomes impossible. But LSTM avoids this decay of gradient problem by allowing you to make a super highway (cell states) through time, these highways allow the gradient to freely flow backward in time."
