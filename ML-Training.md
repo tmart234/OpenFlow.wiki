@@ -64,13 +64,14 @@ Output layer : linear
 - Adaptive learning rate: Adam
 - Feature importance: SHAP's DeepExplainer (IMDB Sentiment Classification) 
 
-Visualize:
+### Visualize the LSTM:
 - produce validation curves (train vs validation):
 - plot the loss over time
 - plot accuracy over time
 - visualize the predictions made by the model (actual vs predicted)
-- feature importance with SHAP summary plot## Hierarchical Embeddings w/ Fallback
+- feature importance with SHAP summary plot
 
+## Hierarchical Embeddings w/ Fallback
 * Using a hierarchical structure we embed the broader watershed data first, then specialize with individual Station ID embedding.
   * Basin Fallback Mechanism: In training, we simulate unseen Station IDs by holding out some stations from batches. This forces model to rely on Watershed/Basin input only. We record trained stations in stations.txt. Then in inference, we implement this fallback by attempting to look up a given station in stations.txt
   * 'mask_zero=True' for the station_embedding layer, which helps omit the station embedding gracefully
