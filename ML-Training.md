@@ -46,7 +46,31 @@
 ## Model Prediction
 * 14+ days of Flow predictions (min + max values)
 
-## Hierarchical Embeddings w/ Fallback
+## LSTM Specs
+- hidden layers: 2
+- dense layer units: 5-10
+- Dropout: ~20%
+- Dropout layer: on every layer
+- Weight Initialization: Glorot uniform initialization
+- weight decay: 0.97
+- activation functions: Recurrent Activation: tanh, Gate Activations: sigmoid
+Output layer : linear
+- Learning rate: 0.00001-0.1
+- momentum: 0.5-0.9
+- Epochs: employ the early stopping method to find number
+- batch size: 32-512
+- Output units: 28
+- Regularization: consider L1 regularization ONLY if/when overfitting is an issue
+- Adaptive learning rate: Adam
+- Feature importance: SHAP's DeepExplainer (IMDB Sentiment Classification) 
+
+Visualize:
+- produce validation curves (train vs validation):
+- plot the loss over time
+- plot accuracy over time
+- visualize the predictions made by the model (actual vs predicted)
+- feature importance with SHAP summary plot## Hierarchical Embeddings w/ Fallback
+
 * Using a hierarchical structure we embed the broader watershed data first, then specialize with individual Station ID embedding.
   * Basin Fallback Mechanism: In training, we simulate unseen Station IDs by holding out some stations from batches. This forces model to rely on Watershed/Basin input only. We record trained stations in stations.txt. Then in inference, we implement this fallback by attempting to look up a given station in stations.txt
   * 'mask_zero=True' for the station_embedding layer, which helps omit the station embedding gracefully
