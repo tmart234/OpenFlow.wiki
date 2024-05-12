@@ -43,9 +43,6 @@
 * current daily temp (min/max)
 * Future Temperature Forecast for 14+ days (min/max)
 
-## Model Prediction
-* 14+ days of Flow predictions (min + max values)
-
 ## LSTM Specs
 - hidden layers: 2
 - dense layer units: 5-10
@@ -59,7 +56,7 @@ Output layer : linear
 - momentum: 0.5-0.9
 - Epochs: employ the early stopping method to find number
 - batch size: 32-512
-- Output units: 28
+- Output units: 28 (14+ days of Flow predictions (min + max values)
 - Regularization: consider L1 regularization ONLY if/when overfitting is an issue
 - Adaptive learning rate: Adam
 - Feature importance: SHAP's DeepExplainer (IMDB Sentiment Classification) 
