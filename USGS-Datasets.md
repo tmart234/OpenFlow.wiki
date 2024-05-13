@@ -35,6 +35,11 @@ Groundwater Historical: https://waterdata.usgs.gov/co/nwis/uv/?referred_module=g
 - Includes percentile flows for each day.
 - Valuable for hydrological analysis, resource management, and historical condition assessment.
 
+## National Map
+- [watershed boundary ArcGIS service](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer)
+- [HU6](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3)
+- can be used to lookup watersheds via a rest API
+
 ## USGS GitHUB
 
 [River DL](https://github.com/USGS-R/river-dl)
