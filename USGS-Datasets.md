@@ -37,7 +37,9 @@ Groundwater Historical: https://waterdata.usgs.gov/co/nwis/uv/?referred_module=g
 
 ## National Map
 - [watershed boundary ArcGIS service](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer)
-- [HU6](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3)
+  - [HU6](https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/3)
+- [3DHP](https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer)
+  - could it be used to look up reservoirs or other river confluences upstream?
 - can be used to lookup watersheds via a rest API
 
 ## USGS GitHUB
