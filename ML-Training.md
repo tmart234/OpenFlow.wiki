@@ -2,16 +2,25 @@
 
 OpenFlow trains a multi-station, probabilistic **sequence-to-sequence residual LSTM ensemble** in GitHub Actions (CPU) on **25 years** of multi-source hydrologic data. Every passing training run on `dev`/`main` is verified against persistence and flood-peak gates before automatic release to mobile and forecast workflows.
 
-![OpenFlow ML Workflow](https://raw.githubusercontent.com/tmart234/OpenFlow/dev/assets/OpenFlowML_diagram.svg)
+![OpenFlow Architecture](https://raw.githubusercontent.com/tmart234/OpenFlow/dev/assets/OpenFlowML_diagram.svg)
 
 ```mermaid
 flowchart LR
-    FS["Incremental Feature Store<br/>(25 yr Parquet cache / dataset-cache)"] --> NORM["Log1p + Z-Score<br/>& Windowing (60d enc / 14d dec)"]
-    REF["Archived Weather Forecasts<br/>(Open-Meteo Previous Runs / GEFS v12)"] --> NORM
-    NORM --> MODEL["3-Member Residual Seq2Seq LSTM<br/>+ Linear & Per-River Upstream Skip<br/>+ Calibrated QuantileBand (5-95%)"]
-    MODEL --> EVAL["Held-Out Quality Gate<br/>(evaluate.py + live_forcing.py)"]
-    EVAL --> REFIT["Final Refit on All Years<br/>& Mobile Export (CoreML + TFLite)"]
-    REFIT --> REL["Release Model<br/>(model-YYYY.MM.DD + manifest.json)"]
+    ENC_IN["encoder_input<br/>(60d x 42 feats)"] --> ENC["Encoder LSTM (64u)"]
+    CTX["station_input (StationDropout)<br/>+ basin_input (+ opt. static_input MLP)"] --> ENC
+    CTX --> DEC["Decoder LSTM (64u)"]
+    PERS["persistence_input<br/>(last day Min/Max)"] --> DEC
+    DEC_IN["decoder_input<br/>(14d x 32 forecast feats)"] --> DEC
+    ENC -- "state (h, c)" --> DEC
+    DEC --> DELTA["Delta Head"]
+    DEC_IN --> SKIP["Linear Skip +<br/>StationUpstreamGain"]
+    DELTA --> ADD["Add (+ persistence)"]
+    SKIP --> ADD
+    PERS --> ADD
+    ADD --> PT["persistence_plus_delta<br/>(1, 14, 2)"]
+    DEC -- "StopGradient" --> QB["QuantileBand<br/>(conformal + rise cal)"]
+    ADD --> QB
+    QB --> FQ["flow_quantiles<br/>(1, 14, 2, 5)"]
 ```
 
 ---

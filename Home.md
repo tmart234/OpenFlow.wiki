@@ -6,6 +6,8 @@ Contact `tmart234@gmail.com` or open an issue on [tmart234/OpenFlow](https://git
 
 ## System Overview
 
+![OpenFlow Architecture](https://raw.githubusercontent.com/tmart234/OpenFlow/dev/assets/OpenFlowML_diagram.svg)
+
 OpenFlow combines two complementary forecasting engines across **8 core production gauges** (scalable to **80 vetted Mountain West gauges**):
 
 - **Hourly upstream routing** (`openFlowML/routing.py`, `flow_forecast.py`) — tracks observed upstream flood waves using kinematic flow-dependent travel times, diversion anchoring, gauged tributaries, ungauged basin rain, and NWS RFC upstream forecasts (strongest over hours **0–36**).
