@@ -1,119 +1,63 @@
-# NOAA Datasets
+# NOAA Data Sets
 
-## Colorado River Basin Forecast Center (CBRFC)
+NOAA provides OpenFlow's operational river observations and forecasts (NWPS / CBRFC), continental streamflow model guidance (National Water Model v3), archived numerical weather reforecasts (GEFS v12), radar/gauge precipitation analyses (Stage IV), and legacy weather station observations (NCEI GHCND).
 
-The Colorado River Basin Forecast Center (CBRFC) is a dataset provided by the National Oceanic and Atmospheric Administration (NOAA). It contains valuable information and forecasts related to the Colorado River Basin, which is a significant water resource in the southwestern United States.
+---
 
-The CBRFC dataset includes the following information:
-- Streamflow forecasts
-- Precipitation data
-- Snow water equivalent data
-- Reservoir levels and inflows
-- Evapotranspiration estimates
-- Soil moisture conditions
+## National Water Prediction Service (NWPS) API
 
-The data is collected from various sources, including weather stations, stream gauges, and satellite imagery. It is used to support water management decisions, flood forecasting, and drought monitoring in the Colorado River Basin.
+[water.noaa.gov](https://water.noaa.gov/) and the **[NWPS REST API](https://api.water.noaa.gov/nwps/v1/docs/)** are the primary NOAA hydrologic endpoints used across OpenFlow (replacing the retired AHPS web services).
 
-### API Endpoints
-
-The CBRFC dataset can be accessed through the following API endpoints:
-
-#### Streamflow Forecasts
-
+### 1. Gauge Metadata & Stage/Flow (`openFlowML/data/nwps.py`, `find_lid.py`, `get_cbrfc.py`)
 ```
-GET https://www.cbrfc.noaa.gov/ws/forecast/streamflow
+GET https://api.water.noaa.gov/nwps/v1/gauges/{LID}
+GET https://api.water.noaa.gov/nwps/v1/gauges/{LID}/stageflow
 ```
+- Returns ~30 days of 15-min/hourly observed stage & flow plus the current deterministic **River Forecast Center (RFC)** forecast (`issuedTime` + forecast series).
+- **Important payload details:** `primary` is stage (ft), `secondary` is flow (usually in **`kcfs`** — multiply by 1,000 using `secondaryUnits`), and missing values are encoded as `-999`. `nwps.py` normalizes both into plain cfs with `NaN` for missing.
+- Also returns `reachId` (NHDPlusV2 COMID) and `usgsId` for cross-linking to NWM and NLDI.
+- Run `python openFlowML/data/find_lid.py --site-id <SITE_ID>` to find nearby NWS 5-letter LIDs via `GET https://api.water.noaa.gov/nwps/v1/gauges`.
 
-- Description: Provides streamflow forecasts for various locations in the Colorado River Basin.
-- Parameters:
-  - `location`: The identifier of the location for which the forecast is requested.
-  - `startDate`: The start date of the forecast period (YYYY-MM-DD).
-  - `endDate`: The end date of the forecast period (YYYY-MM-DD).
-
-#### Precipitation Data
-
+### 2. National Water Model v3 Reach Forecasts (`openFlowML/data/get_nwm_prior.py`)
 ```
-GET https://www.cbrfc.noaa.gov/ws/data/precipitation
+GET https://api.water.noaa.gov/nwps/v1/reaches/{reachId}/streamflow?series=medium_range_blend
 ```
+- Zero-auth 10-day medium-range blended ensemble streamflow forecast for any NHDPlusV2 river reach in CONUS.
+- OpenFlow combines official NWS RFC forecasts (which incorporate scheduled dam releases) with NWM v3 medium-range blend out to 10 days (`prior_flow` / `prior_change`), bias-aligned onto the gauge's observed scale over overlap days.
 
-- Description: Provides historical and real-time precipitation data for the Colorado River Basin.
-- Parameters:
-  - `location`: The identifier of the location for which the precipitation data is requested.
-  - `startDate`: The start date of the data period (YYYY-MM-DD).
-  - `endDate`: The end date of the data period (YYYY-MM-DD).
+---
 
-#### Snow Water Equivalent Data
+## Colorado Basin River Forecast Center (CBRFC)
 
-```
-GET https://www.cbrfc.noaa.gov/ws/data/swe
-```
+The [CBRFC](https://www.cbrfc.noaa.gov/) ([NWS CBRFC portal](https://www.weather.gov/cbrfc/)) issues operational 5-day deterministic river forecasts across the Upper Colorado Basin, incorporating scheduled reservoir releases (e.g., McPhee, Aspinall/Blue Mesa, Platoro).
 
-- Description: Provides snow water equivalent data for various locations in the Colorado River Basin.
-- Parameters:
-  - `location`: The identifier of the location for which the snow water equivalent data is requested.
-  - `date`: The date for which the data is requested (YYYY-MM-DD).
+OpenFlow accesses CBRFC forecasts programmatically through the **NWPS stageflow API** (`nwps.py` / `get_cbrfc.py`) for upstream gauges (`ALAC2`, `MOGC2`, `DBDC2`, `SMUC2`, `KRMC2`, `GPSC2`, `ALTC2`, `ALEC2`, `CAMC2`, `GJNC2`) and target gauges (`DOLU1`, `CCUC2`, `EGLC2`, `GUSC2`, `MOGC2`). Because NOAA/NWS does not archive past deterministic RFC forecasts, OpenFlow's daily **Flow Forecast** workflow archives them to the `forecast-archive` branch for side-by-side verification (`score_archive.py`).
 
-#### Reservoir Levels and Inflows
+---
 
-```
-GET https://www.cbrfc.noaa.gov/ws/data/reservoir
-```
+## AWS Open Data Hydrologic & Weather Archives (Zero Auth)
 
-- Description: Provides reservoir level and inflow data for major reservoirs in the Colorado River Basin.
-- Parameters:
-  - `reservoir`: The identifier of the reservoir for which the data is requested.
-  - `startDate`: The start date of the data period (YYYY-MM-DD).
-  - `endDate`: The end date of the data period (YYYY-MM-DD).
+### NOAA National Water Model v3.0 Retrospective (`get_nwm_prior.py`)
+- **Store:** `s3://noaa-nwm-retrospective-3-0-pds/CONUS/zarr/chrtout.zarr`
+- Multi-decade historical daily reach streamflow keyed by NWM `reachId` (COMID); optionally read when `xarray` + `zarr` + `s3fs` are installed (degrades cleanly to `prior_observed = 0` otherwise).
 
-### Additional Resources
-- [Colorado Basin River Forecast Center](https://www.cbrfc.noaa.gov/)
-- [NOAA National Weather Service - Colorado Basin River Forecast Center](https://www.weather.gov/cbrfc/)
+### NOAA GEFS v12 Reforecast (`openFlowML/data/get_gefs_reforecast.py`)
+- **Base URL:** `https://noaa-gefs-retrospective.s3.amazonaws.com/GEFSv12/reforecast/`
+- Covers **2000–2019** (5 daily members `c00` + `p01`..`p04`, 3-hourly out to 10–16 days).
+- Supports HTTP Range reads via `.idx` inventories for surface `APCP`, `TMAX`, `TMIN`, and `DSWRF` (when `cfgrib`/`eccodes` are installed) to train the ML decoder on real archived forecast errors alongside Open-Meteo Previous Runs (`2024+`).
 
-## NOAA Water Information
-[water.noaa.gov](https://water.noaa.gov/) is a website maintained by the National Oceanic and Atmospheric Administration (NOAA) that serves as a central hub for water-related information, data, and resources. The site provides access to a wide range of water data, including real-time observations, forecasts, and historical records.
-Comparison with NWS and CRBFC
-The National Weather Service (NWS) and the Colorado Basin River Forecast Center (CBRFC) are both part of NOAA, and their data and services are integrated into the water.noaa.gov website. NWS Is a department within NOAA so this is granddaddy of water data
-- Water quality data
-- Groundwater data
-- Precipitation and climate data
-- Flood and drought information
-### [APIs and Data Access](https://api.water.noaa.gov/nwps/v1/docs/)
-water.noaa.gov provides several APIs and web services that allow developers and researchers to access water data programmatically. Some of the key APIs include:
-USGS Water Services: The U.S. Geological Survey (USGS) provides web services for accessing real-time and historical streamflow data, water quality data, and groundwater data. These services can be accessed through the water.noaa.gov website.
-National Water Model API: The National Water Model is a hydrologic model that simulates and forecasts water flow in rivers and streams across the continental United States.
+---
 
-## GHCND (Global Historical Climatology Network - Daily):
-- **Description**: A comprehensive dataset with daily weather observations from global land-based stations.
-- **Variables**: Precipitation, snowfall, snow depth, and extreme temperatures.
-- **Uses**: Climate monitoring, weather forecasting, and research.
-- **Data Frequency**: Daily observations.
-- **Core Values**:
-  - `PRCP`: Precipitation
-  - `SNOW`: Snowfall
-  - `SNWD`: Snow depth
-  - `TMAX`: Maximum temperature
-  - `TMIN`: Minimum temperature
-- **Access**: [GHCND Readme](https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/readme.txt)
+## NWS Stage IV Precipitation Analysis (`openFlowML/data/get_basin_precip.py`)
+- **URL pattern:** `https://water.noaa.gov/resources/downloads/precip/stageIV/YYYY/MM/DD/nws_precip_1day_YYYYMMDD_conus.nc`
+- Multi-sensor radar + gauge 24-hour CONUS precipitation ending 12Z (requires `h5py`).
+- Used at live inference and in `flow_forecast.py` to bridge gridMET's ~2-day reporting lag over each basin's travel-time zones (`local`, `mid`, `far`, `ungauged`).
 
-## GHCNM (Global Historical Climatology Network - Monthly):
-- **Description**: Monthly climate summaries from global land-based stations.
-- **Variables**: Mean, max, and min temperature, total precipitation.
-- **Uses**: Climate trend analysis and climate change studies.
-- **Data Frequency**: Monthly summaries.
+---
 
-## GSOD (Global Surface Summary of the Day):
-- **Description**: Daily summary from the Integrated Surface Dataset (ISD).
-- **Variables**: Temperature, dew point, pressure, wind, visibility, precipitation.
-- **Uses**: Aviation, weather forecasting, and climate research.
-- **Data Frequency**: Daily summaries.
+## NCEI GHCND — Legacy Point Weather (`openFlowML/data/get_noaa.py`)
 
-## Global Summary of the Month (GSOM) v1:
-- **Description**: Monthly weather summaries providing aggregated data on key weather variables.
-
-## Global Summary of the Year (GSOY) v2:
-- **Description**: Annual weather summaries offering a broad overview of yearly weather patterns.
-
-## Integrated Surface Dataset (Global):
-- **Description**: A global collection combining surface weather observations from stations and ships.
-- **Variables**: Includes a wide range of weather parameters.
-- **Uses**: Comprehensive climate analysis and historical weather studies.
+- **Endpoints:** `https://www.ncei.noaa.gov/access/services/data/v1`, `https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt`
+- **Variables:** `TMAX`, `TMIN` (tenths of °C), `PRCP` (tenths of mm, converted to mm in `combine_data.py`).
+- **Status in OpenFlow:** Superseded as the default point weather source by **gauge-collocated 4-km gridMET** (`weather_source = "gridmet"`), which eliminates elevation offsets between river gauges and nearby weather stations. Legacy `"noaa"` mode remains supported for older releases and ablations.
+- [NCEI Data Service API Docs](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation) | [GHCND Readme](https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/readme.txt)

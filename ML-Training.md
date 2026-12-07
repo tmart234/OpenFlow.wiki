@@ -1,84 +1,160 @@
-![](https://raw.githubusercontent.com/tmart234/OpenFlowColorado/main/assets/OpenFlowML_diagram.svg)
-* We train in github actions
-* We have a somewhat small dataset so we do not use CUDA + cuDNN (train on the CPU)
-* we train a single LSTM 
-* model uses multi-step (multiple time steps ahead) and multivariate (multiple features) time series forecasting
+# ML Dataset & Training
 
+OpenFlow trains a multi-station, probabilistic **sequence-to-sequence residual LSTM ensemble** in GitHub Actions (CPU) on **25 years** of multi-source hydrologic data. Every passing training run on `dev`/`main` is verified against persistence and flood-peak gates before automatic release to mobile and forecast workflows.
 
-## Dataset Input Features (7 years of data)
-* Historical Daily Flow data (Min + Max in CFS)
-* day of year + year
-* Site Monitoring ID
-* Snow Water Equivalent (SWE) data
-* temperature data (min + max)
+![OpenFlow ML Workflow](https://raw.githubusercontent.com/tmart234/OpenFlow/dev/assets/OpenFlowML_diagram.svg)
 
-### Dataset Format
-| Station ID | Basin ID | Year (Static) | Day of Year (Static) | Current SWE % | Year Max SWE % | Flow Day 0 (Min) | Flow Day 0 (Max) | Temp Day 0 (Min) | Temp Day 0 (Max) |
-|------------|----------|------|----------------------|----------------|----------------|------------------|------------------|------------------|------------------|
-| ST001      | B1       | 2023 | 45                   | 45%            | 80%            | 140 cfs          | 160 cfs          | 66.2°F           | 68.0°F           |
-| ST002      | B1       | 2020 | 120                  | 50%            | 85%            | 150 cfs          | 170 cfs          | 69.8°F           | 71.6°F           |
-| ST003      | B2       | 2024 | 300                  | 55%            | 90%            | 160 cfs          | 180 cfs          | 73.4°F           | 75.2°F           |
+```mermaid
+flowchart LR
+    FS["Incremental Feature Store<br/>(25 yr Parquet cache / dataset-cache)"] --> NORM["Log1p + Z-Score<br/>& Windowing (60d enc / 14d dec)"]
+    REF["Archived Weather Forecasts<br/>(Open-Meteo Previous Runs / GEFS v12)"] --> NORM
+    NORM --> MODEL["3-Member Residual Seq2Seq LSTM<br/>+ Linear & Per-River Upstream Skip<br/>+ Calibrated QuantileBand (5-95%)"]
+    MODEL --> EVAL["Held-Out Quality Gate<br/>(evaluate.py + live_forcing.py)"]
+    EVAL --> REFIT["Final Refit on All Years<br/>& Mobile Export (CoreML + TFLite)"]
+    REFIT --> REL["Release Model<br/>(model-YYYY.MM.DD + manifest.json)"]
+```
 
+---
 
-#### Dynamically Generated Features
-* Flow Lags
-* Future temperature windows
-* Sin/Cos Day of the Year (for seasonal patterns)
-  * Calc handles leap years
-* Drop Columns: Static data (year, day of year)
+## Stations & Training History
 
-| Flow Lag -1 Day | Flow Lag -3 Day | Flow Lag -7 Day | Day of Year (Sin) | Day of Year (Cos) | Temp Day +1 (Min) | Temp Day +1 (Max) | ... | Temp Day +14 (Min) | Temp Day +14 (Max) |
-|-----------------|-----------------|-----------------|--------------------|--------------------|-------------------|-------------------|-----|--------------------|--------------------|
-| +140 cfs        | -130 cfs        | +120 cfs        | 0.6995            | 0.7147            | 66.2°F            | 69.8°F            | ... | 69.8°F             | 73.4°F             |
-| +150 cfs        | +140 cfs        | +130 cfs        | 0.8827            | -0.4700           | 68.0°F            | 71.6°F            | ... | 71.6°F             | 75.2°F             |
-| -160 cfs        | -150 cfs        | -140 cfs        | -0.9057           | 0.4239            | 71.6°F            | 75.2°F            | ... | 75.2°F             | 78.8°F             |
+### Core production stations (`.github/site_ids.txt`, 8 stations)
+| Site ID | Station / Reach | Upstream Gauges (`upstream_gauges.json`) | Known Upstream Days (`K`) |
+|---|---|---|---|
+| `USGS:09163500` | Colorado River near CO–UT State Line (Westwater) | Cameo (`USGS:09095500`) + Gunnison nr GJ (`USGS:09152500`) | 6 |
+| `USGS:09114500` | Gunnison River near Gunnison | Taylor (`USGS:09110000`) + East (`USGS:09112500`) at Almont | 5 |
+| `USGS:09070500` | Colorado River near Dotsero | Kremmling (`USGS:09058000`) + Eagle (`USGS:09070000`) | 6 |
+| `DWR:ARKCANCO` | Arkansas River at Cañon City (Royal Gorge) | Wellsville (`DWR:ARKWELCO`) | 1 |
+| `USGS:08276500` | Rio Grande below Taos Junction Bridge (Lower Taos Box) | Alamosa + Conejos → Lobatos daily anchor (`DWR:RIOLOBCO`) | 7 |
+| `DWR:CONMOGCO` | Conejos River near Mogote | None (NWS RFC + ML) | 0 |
+| `USGS:09180000` | Dolores River near Cisco (Gateway–Dewey) | Bedrock (`USGS:09171100`) + San Miguel at Uravan (`USGS:09177000`) | 6 |
+| `USGS:06719505` | Clear Creek at Golden | Clear Creek near Lawson (`USGS:06716500`) | 0 |
 
+### Regional scaling option (Phase 5)
+`.github/site_ids_regional.txt` expands training to **80 vetted Mountain West gauges** across CO, WY, NM, UT, ID, and MT (curated by `openFlowML/data/curate_regional_sites.py`: ≥15 years of ≥90% complete daily flow, 25–50,000 km² drainage area). Pair with `use_static_attributes=true`, `specific_discharge=true`, `lstm_units=128`–`256`, and `station_dropout=0.3` for cross-basin and zero-shot transfer.
 
-## Model Input Features
-* Historical Flow lag trend (1, 3, and 7 day)
-* Current Flow
-* Site ID (Site specific characteristics)
-* current + seasonal maximum SWE for the sub-watershed (HUC8; geolocation/region characteristics)
-* Day of year (seasonal)
-* current daily temp (min/max)
-* Future Temperature Forecast for 14+ days (min/max)
+### 25-year Incremental Feature Store (`openFlowML/data/feature_store.py`)
+Fetching 25 years of APIs from scratch on every training run takes >1.5 hours. Instead:
+- Each station's pre-normalized daily merged DataFrame is cached as Parquet (`.csv.gz` fallback) under `OPENFLOW_CACHE_DIR`.
+- Subsequent runs only backfill older years or refresh the trailing **14 days** (catching USGS provisional revisions and gridMET's ~2-day lag).
+- Cache invalidation is automatic whenever `upstream_gauges.json`, `basin_zones.json`, weather/hydro source, or `OPENFLOW_DISABLE_*` flags change.
+- **Sync Dataset Cache** (`.github/workflows/sync_dataset.yml`) runs every Sunday at 22:00 UTC (2 h before training) and updates the `dataset-cache` GitHub Release (including cached archived weather forecasts from `get_gefs_reforecast.py`).
 
-## LSTM Specs
-- hidden layers: 2
-- dense layer units: 5-10
-- Dropout: ~20%
-- Dropout layer: on every layer
-- Weight Initialization: Glorot uniform initialization
-- weight decay: 0.97
-- activation functions: Recurrent Activation: tanh, Gate Activations: sigmoid
-Output layer : linear
-- Learning rate: 0.00001-0.1
-- momentum: 0.5-0.9
-- Epochs: employ the early stopping method to find number
-- batch size: 32-512
-- Output units: 28 (14+ days of Flow predictions (min + max values)
-- Regularization: consider L1 regularization ONLY if/when overfitting is an issue
-- Adaptive learning rate: Adam
-- Feature importance: SHAP's DeepExplainer (IMDB Sentiment Classification) 
+---
 
-### Visualize the LSTM:
-- produce validation curves (train vs validation):
-- plot the loss over time
-- plot accuracy over time
-- visualize the predictions made by the model (actual vs predicted)
-- feature importance with SHAP summary plot
+## Features & No-Leakage Windowing
 
-## Hierarchical Embeddings w/ Fallback
-* Using a hierarchical structure we embed the broader watershed data first, then specialize with individual Station ID embedding.
-  * Basin Fallback Mechanism: In training, we simulate unseen Station IDs by holding out some stations from batches. This forces model to rely on Watershed/Basin input only. We record trained stations in stations.txt. Then in inference, we implement this fallback by attempting to look up a given station in stations.txt
-  * 'mask_zero=True' for the station_embedding layer, which helps omit the station embedding gracefully
+`openFlowML/windowing.py` builds per-station, gap-aware sliding windows with two strict invariants:
+1. **No cross-station windows** and **no pooled-mean gap fill** — core flow/temperature gaps ≤7 days are interpolated time-aware per station; longer gaps drop affected windows cleanly.
+2. **Zero flow leakage in the decoder** — the **60-day encoder** sees past observations; the **14-day decoder** sees **only** features available at forecast time.
 
-## LSTM Refs
-* [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
-  * RNNs that avoid the Long-term Dependency problem
-    * "The long term dependency problem is that, when you have larger network through time, the gradient decays quickly during back propagation. So training a RNN having long unfolding in time becomes impossible. But LSTM avoids this decay of gradient problem by allowing you to make a super highway (cell states) through time, these highways allow the gradient to freely flow backward in time."
+### Encoder inputs (42 features × 60 days)
+| Group | Columns | Source & Notes |
+|---|---|---|
+| Observed flow | `Min Flow`, `Max Flow` | USGS IV (true daily min/max) or CO DWR `surfacewatertsday` (drops `-999`) |
+| Point weather | `TMIN`, `TMAX`, `precipitation` | Gauge-collocated 4-km gridMET (default, tenths of °C & mm); legacy NOAA GHCND fallback |
+| Point SNOTEL SWE | `SWE` | NRCS AWDB REST API v1 (HUC8 mean) |
+| Elevation-band SWE | `swe_low`, `swe_mid`, `swe_high`, `delta_swe_mid`, `delta_swe_high`, `gridded_swe_observed` | Open-Meteo Elevation + ERA5-Land (`era5_seamless`) + GFS tail bridge across basin tertiles |
+| Continuous soil moisture | `sm_surface`, `sm_rootzone`, `hydro_sm_observed` | ERA5-Land (`era5_seamless`) + GFS bridge (default) or NASA NLDAS-2 Noah (`hydro_source=nldas`) |
+| Opt-in SMAP soil moisture | `soil_moisture`, `sm_observed` | NASA SMAP L3 Enhanced (`SPL3SMP_E` v006); disabled by default in CI (`OPENFLOW_DISABLE_SMAP=1`) |
+| Sub-daily rain intensity | `precip_max1h`, `precip_max3h`, `precip_wet_hours`, `precip_intensity_observed` | ERA5-Land (or NLDAS-2) hourly precipitation collapsed to daily convective metrics |
+| Energy balance | `srad`, `pet`, `vpd`, `energy_observed` | gridMET daily shortwave radiation (MJ/m²/day), reference ET (mm/day), VPD (kPa) |
+| Basin travel-time rain/snow | `rain_local`, `rain_mid`, `rain_far`, `snow_local`, `snow_mid`, `snow_far`, `basin_precip_observed` | NLDI contributing area split into `<100`, `100–250`, `>250` river-km zones (gridMET + Stage IV) |
+| Upstream gauges | `upstream_flow`, `upstream_observed` | Lag-shifted weighted sum of upstream gauges (or Lobatos diversion anchor for Taos Box) |
+| Drought & reservoirs | `drought_index`, `reservoir_storage`, `reservoir_release`, `reservoir_observed` | USDM HUC8 DSCI (`0..500`); USBR RISE (`.github/reservoir_mapping.txt`, currently commented out) |
+| Operational streamflow prior | `prior_flow`, `prior_observed` | NWS RFC + NOAA NWM v3 retrospective/operational reach flow (`get_nwm_prior.py`) |
+| Seasonality | `doy_sin`, `doy_cos` | Leap-year-aware cyclic day of year |
 
-## Future Features to be considered
-* Groundwater and/or soil moisture measurement data (predominate for Winter flow forecasting)
-* Precipitation data (historical + forecasted; more predominate in North West and East Coast regions, not Colorado)
-* Dam release data (numeric outflow or a binary value; requires dissecting upstream dams from a Station then a look up)
+### Decoder inputs (32 features × 14 days)
+| Group | Columns | Horizon / Availability Rule |
+|---|---|---|
+| Point weather forecast | `TMIN`, `TMAX`, `precipitation` | 14 days (Open-Meteo GFS; real archived forecasts injected in training when cached) |
+| Upstream inflow | `upstream_flow`, `upstream_known`, `upstream_change` | Known for `d < K = min(lag_days) + forecast_days`, held past `K`; `upstream_change` uses `mass_balance_hold` |
+| Basin zone rain/snow | `rain_{local,mid,far}`, `snow_{local,mid,far}`, `basin_precip_known` | Known for 7 days (NWS gridpoint QPF); 0 in scaled space after |
+| Energy balance forecast | `srad`, `pet`, `vpd`, `energy_known` | 14 days (Open-Meteo extended forecast) |
+| Sub-daily rain intensity | `precip_max1h`, `precip_max3h`, `precip_wet_hours`, `precip_intensity_known` | 7 days (Open-Meteo hourly forecast) |
+| Forecast provenance & spread | `precip_ens_std`, `precip_ens_p90`, `temp_ens_std`, `ens_spread_known`, `forcing_is_forecast`, `lead_day_norm` | Ensemble uncertainty from GEFS/Open-Meteo Ensemble; `forcing_is_forecast=1` on real/live forecasts, `0` on observed-weather windows |
+| Operational prior | `prior_flow`, `prior_known`, `prior_change` | Known up to 10 days (NWS RFC extended by NOAA NWM v3 medium-range blend) |
+| Seasonality | `doy_sin`, `doy_cos` | 14 days |
+
+### Optional static catchment attributes (`static_input`, 18 features)
+When `OPENFLOW_STATIC_ATTRIBUTES=1`, a 6th tensor passes 18 z-scored EPA StreamCat physical attributes (`openFlowML/data/station_attributes.json`): `log_area_km2`, `elev_mean_m`, `elev_cat_m`, `elev_relief_m`, `precip_mean_mm`, `tmean_c`, `water_balance`, `runoff_mean_mm`, `bfi_pct`, `soil_perm`, `clay_pct`, `sand_pct`, `rock_depth_cm`, `forest_pct`, `shrub_pct`, `wetness_index`, `log_dam_storage`, `ungauged_frac`.
+
+### Scaling & specific discharge
+- Heavy-tailed flow and precipitation columns (`Min Flow`, `Max Flow`, `precipitation`, `upstream_flow`, `rain_*`, `snow_*`, `precip_max1h`, `precip_max3h`, `prior_flow`) are `log1p`-transformed then z-scored (`scalers.json`).
+- Scalers are fit **strictly on training-period rows** before windowing (leak-free).
+- Indicator columns (`*_observed`, `*_known`, `forcing_is_forecast`) and `lead_day_norm` are never z-scored.
+- With `OPENFLOW_SPECIFIC_DISCHARGE=1` (Phase 5 opt-in), flow columns are divided by `area_km2 / 2.446575545` into `mm/day` before `log1p` + z-score, and inverted back to cfs at evaluation/inference.
+
+---
+
+## Model Architecture (`openFlowML/model.py`)
+
+| Component | Production Spec | Rationale |
+|---|---|---|
+| **Backbone** | 1-layer Encoder LSTM (64 units, `tanh`/`sigmoid`) → state handoff `[h, c]` → 1-layer Decoder LSTM (64 units) | Matches operational hindcast/forecast hydro-LSTMs (Kratzert et al. 2019; Nearing et al. 2024); 128-unit & 180-day variants tested worse on 8 basins (`docs/MODEL_DESIGN.md`) |
+| **Embeddings & fallback** | `station_embedding` (8-d) + `basin_embedding` (8-d) broadcast to every encoder/decoder step; `StationDropout(rate=0.1)` randomly zeroes `station_input` during training | Trains index `0` as a genuine generic-station vector for unseen stations; `mask_zero=True` was removed because it had no effect past `RepeatVector` and hindered TFLite conversion |
+| **Optional static MLP** | 2-layer `tanh` MLP (`32 → 16`) on `static_input`, concatenated into context + attribute-gated base upstream gain | Enables physically conditioned zero-shot transfer to ungauged/unseen stations |
+| **Residual persistence anchor** | `persistence_plus_delta = persistence_input + delta` | Persistence ("no change") is the zero-output baseline, not a competitor |
+| **Linear + per-river upstream skip** | Zero-init `TimeDistributed(Dense)` linear skip on decoder inputs + `StationUpstreamGain` embedding on `upstream_change` | Lets rivers where upstream gauges carry ~100% of flow vs a fraction learn separate direct gains instead of fighting over one coefficient |
+| **Probabilistic range (`QuantileBand`)** | Outputs `[0.05, 0.25, 0.50, 0.75, 0.95]` quantiles (`flow_quantiles`); 0.50 slot = point forecast behind `StopGradient`; non-negative gaps trained with `PinballLoss` | Non-crossing quantiles that cannot degrade the point forecast; calibrated via split-conformal scaling per lead day, per station (`band_station_calibration`), and selectively widened on predicted rising limbs (`band_rise_calibration`) |
+| **Loss & weighting** | Huber (`δ = 0.05`) on point forecast + Pinball loss on quantiles; sample weights `event_weight = 2.0` and `lead_weight_power = 1.0` | Median-seeking loss matching reported median absolute % error while emphasizing flood rises, recessions, and short leads |
+| **Optimization** | Adam (`lr = 1e-3`, `clipnorm = 1.0`), `batch_size = 64`, `dropout = 0.2`, `epochs = 50`, `ReduceLROnPlateau` (`patience = 3`), `EarlyStopping` (`patience = 6`) | Stable training with zero exploding-gradient regressions |
+| **Ensemble & final refit** | 3 independently seeded networks averaged into one Keras graph (`model.average_ensemble`); after held-out evaluation, retrained on all windows (`final_refit = true`) | Reduces single-seed noise while ensuring deployed models learn from the newest ~2 years of floods |
+
+---
+
+## Verification, Cross-Validation & Quality Gate
+
+### Chronological split & embargo
+Windows are split chronologically per station with an embargo gap ≥ `decoder_days` (14 days) so no forecast target overlaps across train/validation/test boundaries.
+
+### Quality gate (`openFlowML/evaluate.py`, `release_check.py`)
+Every `Weekly ML Training` run writes `quality_report.json` / `.md` and **blocks release** if any gate fails:
+1. Day-1 error within `1.1×` of persistence.
+2. Beats persistence from day 3 onward.
+3. Rising-flow median peak ratio ≥ `0.80`.
+4. Rising-flow median peak timing error ≤ `1.0` day.
+5. Worst-lead-day 90% forecast-range coverage ≥ `75%`.
+
+### Latest published benchmark (`model-2026.12.07` / `model-225`)
+Trained on 25 years across all 8 core stations (10,648 held-out test windows; perfect forcing hindcast, daily max flow median absolute % error vs persistence):
+
+| Scope | Day 1 | Day 3 | Day 5 | Day 7 | Day 14 | Rise Peak Ratio |
+|---|---|---|---|---|---|---|
+| **All 8 stations** | **2.6%** / 4.0% | **4.5%** / 9.0% | **5.5%** / 12.2% | **6.8%** / 14.8% | **11.9%** / 20.6% | **0.84** |
+| Lower Taos Box | 2.4% / 3.4% | 3.4% / 7.3% | 3.8% / 10.4% | 4.2% / 11.7% | 9.3% / 16.9% | 0.86 |
+| Colorado River (State Line) | 1.8% / 3.4% | 2.7% / 7.5% | 3.0% / 10.5% | 4.5% / 12.8% | 8.3% / 16.8% | 0.88 |
+| Colorado River (Dotsero) | 1.9% / 2.9% | 2.6% / 6.5% | 3.0% / 8.6% | 4.4% / 10.3% | 10.4% / 14.0% | 0.96 |
+| Gunnison River (Gunnison) | 2.0% / 3.5% | 3.1% / 7.1% | 4.0% / 8.9% | 5.5% / 11.2% | 8.9% / 16.9% | 0.96 |
+| Royal Gorge | 2.0% / 3.5% | 5.7% / 7.3% | 7.2% / 9.6% | 8.8% / 11.6% | 12.4% / 16.2% | 0.79 |
+| Clear Creek | 4.6% / 5.5% | 7.8% / 10.8% | 8.9% / 13.8% | 10.5% / 16.9% | 12.8% / 24.9% | 0.79 |
+| Dolores River (Gateway–Dewey) | 4.3% / 7.2% | 6.9% / 18.3% | 8.4% / 25.8% | 10.1% / 30.4% | 21.6% / 40.4% | 0.81 |
+| Conejos River | 4.3% / 6.1% | 8.7% / 13.5% | 11.3% / 19.4% | 13.1% / 23.9% | 16.7% / 31.6% | 0.79 |
+
+- **90% range coverage:** 88–91% across days 1–14 (50% range: 47–54%); **75%** of rising 7-day peaks inside the 90% range.
+- **Real-forecast gap (`live_forcing.py`):** enable `OPENFLOW_LIVE_FORCING=1` (workflow input `live_forcing`) to additionally score held-out windows using archived GFS forecasts from Open-Meteo Previous Runs.
+
+### Cross-validation (`openFlowML/crossval.py`, **Cross-validate Model** workflow)
+- **Leave-water-years-out (`--mode water-year`, default):** splits all water years into `--folds 5` contiguous blocks so every snow season is held out once (~33k+ windows instead of ~2 test years).
+- **Leave-basin-out (`--mode leave-basin-out`):** holds out entire basins/stations to benchmark zero-shot transfer with `station_input = 0` and EPA StreamCat `static_input`.
+- Compare two runs locally with `python openFlowML/crossval.py --compare run_a/cv_report.json run_b/cv_report.json`.
+
+---
+
+## Running Training & Ablations
+
+Training triggers automatically every **Monday at 00:00 UTC** on `dev`, on any push to a `train/**` branch, or manually via **Actions → Weekly ML Training**:
+
+| Env Var / Workflow Input | Default | Purpose |
+|---|---|---|
+| `OPENFLOW_TRAINING_YEARS` / `training_years` | `25` | Years of history per station |
+| `OPENFLOW_SITE_IDS_FILE` / `site_ids_file` | `.github/site_ids.txt` | Switch to `.github/site_ids_regional.txt` for 80-station regional runs |
+| `OPENFLOW_HYDRO_SOURCE` / `hydro_source` | `era5` | Continuous SM & hourly rain source (`era5` or `nldas`) |
+| `OPENFLOW_DISABLE_SMAP` / `enable_smap` | Disabled (`false`) | Opt in to NASA SMAP L3 HDF5 (requires Earthdata secrets) |
+| `OPENFLOW_TRAIN_REAL_FORECASTS` / `train_real_forecasts` | `1` (`true`) | Inject cached archived weather forecasts into decoder training |
+| `OPENFLOW_STATIC_ATTRIBUTES` / `use_static_attributes` | `0` (`false`) | Enable 18-feature EPA StreamCat `static_input` MLP |
+| `OPENFLOW_SPECIFIC_DISCHARGE` / `specific_discharge` | `0` (`false`) | Area-normalize flow as `mm/day` before `log1p` |
+| `OPENFLOW_LSTM_UNITS` / `lstm_units` | `64` | LSTM hidden width (`128`–`256` recommended for 80+ rivers) |
+| `OPENFLOW_STATION_DROPOUT` / `station_dropout` | `0.1` | `StationDropout` rate (`0.3` recommended for regional zero-shot transfer) |
+| `OPENFLOW_DISABLE_{UPSTREAM,BASIN_PRECIP,ENERGY,HYDRO_FORCING,GRIDDED_SWE,PRIOR,DROUGHT,RESERVOIR}` | Unset | Feature-group ablation switches |
